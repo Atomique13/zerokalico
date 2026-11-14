@@ -28,6 +28,8 @@ choice
         bool "Beaglebone PRU"
     config MACH_AR100
         bool "Allwinner A64 AR100"
+    config MACH_HIFI4
+        bool "HIFI4 DSP"
     config MACH_LINUX
         bool "Linux process"
     config MACH_SIMU
@@ -43,6 +45,7 @@ source "src/hc32f460/Kconfig"
 source "src/rp2040/Kconfig"
 source "src/pru/Kconfig"
 source "src/ar100/Kconfig"
+source "src/hifi4/Kconfig"
 source "src/linux/Kconfig"
 source "src/simulator/Kconfig"
 
@@ -168,6 +171,10 @@ config WANT_PULSE_COUNTER
     bool
     depends on HAVE_GPIO
     default y
+config WANT_DRV8833
+    bool
+    depends on HAVE_GPIO && WANT_HARD_PWM
+    default y
 config WANT_ST7920
     bool
     depends on HAVE_GPIO
@@ -197,6 +204,10 @@ config WANT_THERMOCOUPLE
     depends on WANT_SPI
     default y
 config WANT_HX71X
+    bool
+    depends on HAVE_GPIO
+    default y
+config WANT_HX711S
     bool
     depends on HAVE_GPIO
     default y
@@ -236,11 +247,12 @@ config NEED_SENSOR_BULK
     bool
     depends on WANT_ADXL345 || WANT_LIS2DW || WANT_MPU9250 || WANT_ICM20948 \
         || WANT_HX71X || WANT_ADS1220 || WANT_ADS131M0X || WANT_CS1237 \
-        || WANT_LDC1612 || WANT_SENSOR_ANGLE
+        || WANT_HX711S || WANT_LDC1612 || WANT_SENSOR_ANGLE
     default y
 config NEED_LOAD_CELL_PROBE
     bool
-    depends on WANT_HX71X || WANT_ADS1220 || WANT_ADS131M0X || WANT_CS1237
+    depends on WANT_HX71X || WANT_ADS1220 || WANT_ADS131M0X || WANT_CS1237 \
+    || WANT_HX711S
     default y
 config NEED_SOS_FILTER
     bool
@@ -318,6 +330,9 @@ config WANT_THERMOCOUPLE
     depends on WANT_SPI
 config WANT_HX71X
     bool "Support HX711 and HX717 ADC chips"
+    depends on HAVE_GPIO
+config WANT_HX711S
+    bool "Support multi-sensor HX711 and HX717 ADC chips"
     depends on HAVE_GPIO
 config WANT_ADS1220
     bool "Support ADS 1220 ADC chip"

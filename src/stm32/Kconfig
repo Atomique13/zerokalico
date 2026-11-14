@@ -517,6 +517,27 @@ choice
         depends on HAVE_STM32_USBCANBUS
         select USBCANBUS
 endchoice
+config STM32_SERIAL_RS485
+    bool "Drive an RS-485 transceiver enable pin" if LOW_LEVEL_OPTIONS
+    depends on SERIAL && !MACH_STM32F0 && !MACH_STM32G0 && !MACH_STM32G4 && !MACH_STM32H7
+    default n
+    help
+        Raise a GPIO while transmitting and lower it once the last
+        stop bit has left the UART, for a half-duplex RS-485
+        transceiver whose DE (and /RE) pins are tied together.
+config STM32_SERIAL_RS485_DE_PIN
+    string "RS-485 driver enable pin (active high)"
+    depends on STM32_SERIAL_RS485
+    default "PA12"
+config STM32_SERIAL_RS485_TURNAROUND_US
+    int "RS-485 response turnaround time (us)"
+    depends on STM32_SERIAL_RS485
+    default 200
+    help
+        Minimum bus silence after the last received byte before this
+        device raises DE to reply. It must cover the time the host
+        takes to release its transceiver; Linux em485 does that from
+        a timer after the final stop bit.
 choice
     prompt "CAN bus interface" if USBCANBUS
     config STM32_CMENU_CANBUS_PB8_PB9

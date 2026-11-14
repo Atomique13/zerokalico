@@ -393,9 +393,9 @@ class LoadCellGuidedCalibrationHelper:
                 "ERROR: Tare and Calibration readings are the same!\n"
                 "Check wiring and validate sensor with READ_LOAD_CELL command."
             )
-        if (abs(cal_percent - self.tare_percent)) < 1.0:
+        if (abs(cal_percent - self.tare_percent)) < 0.1:
             raise self.printer.command_error(
-                "ERROR: Tare and Calibration readings are less than 1% "
+                "ERROR: Tare and Calibration readings are less than 0.1% "
                 "different!\n"
                 "Use more force when calibrating or a higher sensor gain."
             )

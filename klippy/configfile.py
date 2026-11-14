@@ -545,6 +545,15 @@ class PrinterConfig:
 
             if header and header.startswith("include "):
                 pending_include = header[8:].strip()
+            elif header and header.startswith("!"):
+                self._parse_config_buffer(buffer, filename, fileconfig)
+                section_name = header[1:].strip()
+                if not fileconfig.has_section(section_name):
+                    raise error(
+                        "Section '%s' does not exist for exclusion"
+                        % (section_name,)
+                    )
+                fileconfig.remove_section(section_name)
             else:
                 line = _INCLUDERE.sub(
                     lambda match: _fix_include_path(filename, match),
@@ -589,8 +598,6 @@ class PrinterConfig:
         filename = self.printer.get_start_args()["config_file"]
         data = self._read_config_file(filename)
         regular_data, autosave_data = self._find_autosave_data(data)
-        regular_config = self._build_config_wrapper(regular_data, filename)
-        autosave_data = self._strip_duplicates(autosave_data, regular_config)
         self.autosave = self._build_config_wrapper(autosave_data, filename)
         cfg = self._build_config_wrapper(regular_data + autosave_data, filename)
         return cfg
@@ -859,8 +866,6 @@ class PrinterConfig:
         if get_danger_options().autosave_includes:
             self._save_includes(cfgname, data, set(), gcode)
 
-        # NOW we're safe to check for conflicts
-        self._disallow_include_conflicts(regular_data, cfgname, gcode)
         data = regular_data.rstrip() + autosave_data
         self._write_backup(cfgname, data, gcode)
 

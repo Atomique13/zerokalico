@@ -1977,7 +1977,7 @@ gcode:
 #   Default is 0.
 #description: Update the duration of a delayed_gcode
 #   This will add a short description used at the HELP command or while
-#   using the auto completion feature. Default "Update the duration of 
+#   using the auto completion feature. Default "Update the duration of
 #   a delayed_gcode"
 ```
 
@@ -2600,7 +2600,7 @@ z_offset:
 #   printers that have an outlier first sample.
 #⚠️ bad_probe_strategy: RETRY
 #   Strategy to apply when a probe attempt is considered "bad" based on
-#   the probe's quality detection logic. If the probe doesn't support 
+#   the probe's quality detection logic. If the probe doesn't support
 #   quality detection all probes are assumed to be good.
 #   One of: fail, ignore, retry or circle.
 #   - fail: Stop immediately with an error on first bad probe.
@@ -2640,7 +2640,7 @@ is present, no other probe may set `register_as_probe: True`.
 
 ### [nozzle_cleanup]
 
-Enables the [NOZZLE_CLEANUP](G-Codes.md#nozzle_cleanup) gcode command. This 
+Enables the [NOZZLE_CLEANUP](G-Codes.md#nozzle_cleanup) gcode command. This
 performs a nozzle cleaning routine that probes over a grid pattern to
 remove ooze from the nozzle. To work correctly your probe needs to support probe
 quality detection, such as the [load_cell_probe](#load_cell_probe).
@@ -6239,12 +6239,12 @@ data_ready_pin:
 #   4000, 8000, 16000, and 32000. The default is 500.
 #enable_global_chop: False
 #   Enable the global chopper mode. This mode alternats the polarity of the inputs
-#   for each samlple. This reduces noise but also reduces the effective 
+#   for each samlple. This reduces noise but also reduces the effective
 #   sample rate to 1/3rd of its face value. Off by default.
 #gloabl_chop_delay: 16
-#   The delay, in clock cycles, between sample in global chop mode. This allows 
-#   additional time for settling before sampling starts. The chip default is 16 
-#   clock cycles. Values are powers of 2 from 2 to 65536. 
+#   The delay, in clock cycles, between sample in global chop mode. This allows
+#   additional time for settling before sampling starts. The chip default is 16
+#   clock cycles. Values are powers of 2 from 2 to 65536.
 #channels: 0
 #   Comma separated list of input channels to enable and sum. Valid channels are 0 and 1.
 #   The default is 0.
@@ -6275,6 +6275,54 @@ data_ready_pin:
 #   are: 0, 1, 2, 3. The default is 0.
 ```
 
+#### HX711S
+Support for 1 to 4 HX711 chips wired as a multi-channel load cell sensor. Each
+chip's reading is reported as a separate ADC channel and the `load_cell` sums
+them, making this suitable for under-bed configurations with multiple strain
+gauges. Each chip is read on its own data ready edge and never waits on another,
+so chips do not need to be phase-aligned.
+```
+[load_cell]
+sensor_type: hx711s
+sdo_pins:
+#   Comma-separated list of pins connected to the HX711 DOUT lines, one per
+#   chip. Between 1 and 4 pins must be specified. All pins must be on the same
+#   MCU. The first chip listed paces the sample stream. This parameter must be
+#   provided.
+sclk_pins:
+#   Comma-separated list of pins connected to the HX711 SCLK lines, one per
+#   chip. Must match the order and count of sdo_pins. This parameter must be
+#   provided.
+#gain: A-128
+#   Valid values are: A-128, A-64, B-32. The default is A-128. Changing the
+#   gain also selects the input channel. This setting applies to all chips.
+#sample_rate: 80
+#   Valid values are 80 or 10. The default is 80. This must match the hardware
+#   wiring of the RATE pin, which is shared by all chips. The sample rate
+#   cannot be changed in software.
+```
+
+#### HX717S
+Support for 1 to 4 HX717 chips wired as a multi-channel load cell sensor. The
+HX717 is the higher sample rate version of the HX711. See [HX711S](#hx711s)
+for wiring notes; the same chip-per-pin model applies.
+```
+[load_cell]
+sensor_type: hx717s
+sdo_pins:
+#   Comma-separated list of pins connected to the HX717 DOUT lines, one per
+#   chip. Between 1 and 4 pins must be specified. All pins must be on the same
+#   MCU.
+sclk_pins:
+#   Comma-separated list of pins connected to the HX717 SCLK lines, one per
+#   chip. Must match the order and count of sdo_pins.
+#gain: A-128
+#   Valid values are: A-128, B-64, A-64, B-8. The default is A-128.
+#sample_rate: 320
+#   Valid values are: 10, 20, 80, 320. The default is 320. This must match
+#   the hardware wiring of the RATE pin shared by all chips.
+```
+
 
 ### [load_cell_probe]
 Load Cell Probe. This combines the functionality of a [probe] and a [load_cell].
@@ -6292,7 +6340,7 @@ sensor_type:
 #   These parameters must be configured before the probe will operate.
 #   See the [load_cell] section for further details.
 #force_safety_limit: 2000
-#   The safe force limit for starting a probe. This is relative to the 
+#   The safe force limit for starting a probe. This is relative to the
 #   reference_tare_counts which is the sensor's absolute 0 force value.
 #   Set to 0 to disable. The default is +/-2Kg.
 #drift_safety_limit: 1000
@@ -6303,8 +6351,8 @@ sensor_type:
 #drift_filter_cutoff_frequency: 0.8
 #   Enable optional continuous taring while homing & probing to reject drift.
 #   The value is a frequency, in Hz, below which drift will be ignored. This
-#   option requires the SciPy library. Can be automatically calibrated using 
-#   `LOAD_CELL_PROBE_CALIBRATE CALIBRATION=DRIFT_FILTER`. 
+#   option requires the SciPy library. Can be automatically calibrated using
+#   `LOAD_CELL_PROBE_CALIBRATE CALIBRATION=DRIFT_FILTER`.
 #   See [Drift Filter Calibration](Load_Cell.md#drift-filter-calibration).
 #   Default: None
 #drift_filter_delay: 2

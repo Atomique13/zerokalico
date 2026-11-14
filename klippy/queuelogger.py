@@ -28,16 +28,11 @@ class QueueHandler(logging.Handler):
 
 
 # Class to poll a queue in a background thread and log each message
-class QueueListener(logging.handlers.TimedRotatingFileHandler):
+class QueueListener(logging.handlers.RotatingFileHandler):
     def __init__(self, filename, rotate_log_at_restart):
-        if rotate_log_at_restart:
-            logging.handlers.TimedRotatingFileHandler.__init__(
-                self, filename, when="S", interval=60 * 60 * 24, backupCount=5
-            )
-        else:
-            logging.handlers.TimedRotatingFileHandler.__init__(
-                self, filename, when="midnight", backupCount=5
-            )
+        logging.handlers.RotatingFileHandler.__init__(
+            self, filename, maxBytes=5 * 1024 * 1024, backupCount=2
+        )
         self.bg_queue = queue.Queue()
         self.bg_thread = threading.Thread(target=self._bg_thread)
         self.bg_thread.start()
@@ -64,10 +59,7 @@ class QueueListener(logging.handlers.TimedRotatingFileHandler):
         self.rollover_info.clear()
 
     def doRollover(self):
-        before = self.rolloverAt
-        logging.handlers.TimedRotatingFileHandler.doRollover(self)
-        if self.rolloverAt <= before:
-            return
+        logging.handlers.RotatingFileHandler.doRollover(self)
         lines = [
             self.rollover_info[name] for name in sorted(self.rollover_info)
         ]
